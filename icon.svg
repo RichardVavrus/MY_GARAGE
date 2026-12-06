@@ -1,0 +1,130 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    
+    <linearGradient id="skyBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e293b" />
+      <stop offset="65%" stop-color="#0f172a" />
+      <stop offset="100%" stop-color="#060a12" />
+    </linearGradient>
+
+    
+    <linearGradient id="beamGrad" x1="0%" y1="50%" x2="100%" y2="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+    </linearGradient>
+
+    
+    <linearGradient id="bodyMain" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" />
+      <stop offset="60%" stop-color="#e2e8f0" />
+      <stop offset="100%" stop-color="#94a3b8" />
+    </linearGradient>
+
+    
+    <linearGradient id="bodySide" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#cbd5e1" />
+      <stop offset="100%" stop-color="#64748b" />
+    </linearGradient>
+
+    
+    <linearGradient id="hillFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#334155" />
+      <stop offset="50%" stop-color="#1e293b" />
+      <stop offset="100%" stop-color="#0f172a" />
+    </linearGradient>
+
+    
+    <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#0f172a" stop-opacity="0.1" />
+    </linearGradient>
+  </defs>
+
+  
+  <rect width="512" height="512" rx="112" fill="url(#skyBg)" />
+  <rect x="14" y="14" width="484" height="484" rx="100" fill="none" stroke="#334155" stroke-width="3" />
+
+  
+  <path d="M0 330 Q140 270 280 230 L512 140 L512 420 L0 420 Z" fill="url(#hillBack)" />
+
+  
+  <g transform="translate(245, 225) rotate(-24) translate(-165, -85)">
+    
+    
+    <polygon points="315,72 440,35 440,115 315,92" fill="url(#beamGrad)" />
+
+    
+    <ellipse cx="165" cy="136" rx="145" ry="14" fill="#020617" opacity="0.75" />
+
+    
+    <rect x="8" y="42" width="20" height="56" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="3" />
+    <rect x="3" y="48" width="8" height="44" rx="4" fill="#0f172a" />
+
+    
+    <rect x="52" y="10" width="142" height="6" rx="3" fill="#64748b" />
+    <line x1="68" y1="16" x2="68" y2="22" stroke="#64748b" stroke-width="4" />
+    <line x1="125" y1="16" x2="125" y2="22" stroke="#64748b" stroke-width="4" />
+    <line x1="180" y1="16" x2="180" y2="22" stroke="#64748b" stroke-width="4" />
+    <rect x="190" y="9" width="10" height="8" rx="2" fill="#38bdf8" />
+
+    
+    <path d="M42 22 L202 22 L236 58 L312 62 L322 72 L232 68 L196 30 L46 30 Z" fill="#ffffff" />
+
+    
+    <path d="M28 98 L28 34 Q28 22 42 22 L198 22 Q208 22 215 32 L240 60 L312 64 Q324 66 326 78 L326 106 Q326 114 314 114 L38 114 Q28 114 28 98 Z" fill="url(#bodyMain)" />
+
+    
+    <path d="M32 82 L324 84 L322 108 L34 108 Z" fill="url(#bodySide)" opacity="0.45" />
+
+    
+    <path d="M44 33 L94 33 L94 60 L44 60 Z" fill="#0f172a" />
+    <path d="M104 33 L154 33 L154 60 L104 60 Z" fill="#0f172a" />
+    <path d="M164 33 L198 33 L222 60 L164 60 Z" fill="#0f172a" />
+    
+    <polygon points="168,36 184,36 174,58 166,58" fill="#38bdf8" opacity="0.25" />
+
+    
+    <rect x="314" y="68" width="14" height="32" rx="3" fill="#0f172a" />
+    <line x1="318" y1="71" x2="318" y2="97" stroke="#94a3b8" stroke-width="2" />
+    <line x1="323" y1="71" x2="323" y2="97" stroke="#94a3b8" stroke-width="2" />
+    
+    
+    <polygon points="300,68 322,70 322,79 302,78" fill="#38bdf8" />
+
+    
+    <path d="M294 102 L332 98 L330 116 L288 116 Z" fill="#334155" />
+    <path d="M24 102 L55 102 L50 116 L24 114 Z" fill="#334155" />
+
+    
+    <path d="M48 114 A42 42 0 0 1 128 114" fill="none" stroke="#1e293b" stroke-width="10" />
+    <path d="M212 114 A42 42 0 0 1 292 114" fill="none" stroke="#1e293b" stroke-width="10" />
+
+    
+    <g transform="translate(88, 116)">
+      <circle cx="0" cy="0" r="34" fill="#090d16" stroke="#475569" stroke-width="6" />
+      <circle cx="0" cy="0" r="17" fill="#cbd5e1" />
+      <circle cx="0" cy="0" r="7" fill="#0f172a" />
+    </g>
+
+    
+    <g transform="translate(252, 116)">
+      <ellipse cx="4" cy="0" rx="33" ry="35" fill="#1e293b" />
+      <circle cx="0" cy="0" r="34" fill="#090d16" stroke="#475569" stroke-width="6" />
+      <circle cx="0" cy="0" r="17" fill="#cbd5e1" />
+      <circle cx="0" cy="0" r="7" fill="#0f172a" />
+    </g>
+  </g>
+
+  
+  <path d="M0 375 L120 330 L245 278 L365 224 L512 162 L512 415 L0 415 Z" fill="url(#hillFront)" />
+  
+  <path d="M0 375 L120 330 L245 278 L365 224 L512 162" fill="none" stroke="#64748b" stroke-width="4" stroke-linejoin="round" />
+  
+  <polygon points="120,330 245,278 210,360 95,385" fill="#0f172a" opacity="0.45" />
+  <polygon points="365,224 512,162 512,265 340,295" fill="#0f172a" opacity="0.5" />
+
+  
+  <rect x="0" y="395" width="512" height="117" fill="#0f172a" />
+  <line x1="40" y1="396" x2="472" y2="396" stroke="#334155" stroke-width="2" />
+  <text x="256" y="454" font-family="-apple-system, BlinkMacSystemFont, &#39;Segoe UI&#39;, Roboto, Helvetica, Arial, sans-serif" font-weight="800" font-size="30" fill="#f8fafc" text-anchor="middle" letter-spacing="4">MY GARAGE</text>
+</svg>

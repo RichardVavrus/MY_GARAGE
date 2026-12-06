@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0f172a">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="My Garage">
+    <title>My Garage</title>
+    <link rel="icon" type="image/svg+xml" href="./icon.svg">
+    <link rel="apple-touch-icon" href="./icon.svg">
+    <link rel="manifest" href="./manifest.json">
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --card-hover: #334155;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --ok: #10b981;
+            --warn: #f59e0b;
+            --danger: #ef4444;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        header {
+            background-color: rgba(15, 23, 42, 0.95);
+            backdrop-filter: blur(8px);
+            padding: 16px 20px;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        header h1 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .icon-btn {
+            background: var(--card);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+        }
+
+        .icon-btn:active {
+            transform: scale(0.97);
+        }
+
+        main {
+            flex: 1;
+            padding: 16px;
+            padding-bottom: 95px;
+        }
+
+        /* Karty vozidiel */
+        .vehicle-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: background 0.15s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .vehicle-card:active {
+            background: var(--card-hover);
+        }
+
+        .status-strip {
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 6px;
+        }
+
+        .vehicle-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            padding-left: 8px;
+        }
+
+        .vehicle-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .spz-badge {
+            background: #ffffff;
+            color: #0f172a;
+            font-weight: 800;
+            font-size: 0.8rem;
+            padding: 3px 8px;
+            border-radius: 5px;
+            letter-spacing: 0.5px;
+            border: 2px solid #1d4ed8;
+            display: inline-block;
+        }
+
+        .vehicle-meta {
+            padding-left: 8px;
+            margin-top: 12px;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-ok { background: rgba(16, 185, 129, 0.15); color: var(--ok); }
+        .badge-warn { background: rgba(245, 158, 11, 0.15); color: var(--warn); }
+        .badge-danger { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .badge-info { background: rgba(59, 130, 246, 0.15); color: #60a5fa; }
+
+        /* Prepínač záložiek v detaile vozidla */
+        .tabs {
+            display: flex;
+            background: var(--card);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 16px;
+            gap: 4px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 9px;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .tab-btn.active {
+            background: var(--primary);
+            color: #ffffff;
+        }
+
+        /* Karty termínov a servisných záznamov */
+        .task-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--ok);
+        }
+
+        .task-card.warn { border-left-color: var(--warn); }
+        .task-card.danger { border-left-color: var(--danger); }
+        .task-card.service { border-left-color: var(--primary); }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+
+        .task-name {
+            font-weight: 700;
+            font-size: 1.05rem;
+        }
+
+        .task-dates {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin-bottom: 12px;
+        }
+
+        .task-dates strong {
+            color: var(--text);
+        }
+
+        .service-note {
+            background: rgba(15, 23, 42, 0.6);
+            border-radius: 8px;
+            padding: 8px 10px;
+            margin-top: 8px;
+            font-size: 0.82rem;
+            color: #cbd5e1;
+            border: 1px solid rgba(51, 65, 85, 0.6);
+        }
+
+        .service-summary-bar {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.25);
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+        }
+
+        .task-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            border-top: 1px solid var(--border);
+            padding-top: 10px;
+        }
+
+        .btn-small {
+            flex: 1;
+            min-width: 85px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 8px 6px;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .btn-small.renew {
+            border-color: rgba(16, 185, 129, 0.4);
+            color: var(--ok);
+        }
+
+        .btn-small.delete {
+            flex: 0 0 auto;
+            min-width: auto;
+            color: var(--danger);
+            padding: 8px 12px;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 16px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 20;
+        }
+
+        @media (min-width: 501px) {
+            .fab {
+                right: calc(50% - 226px);
+            }
+        }
+
+        /* Modálne okná */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            display: none;
+            align-items: flex-end;
+            justify-content: center;
+            z-index: 50;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            background: var(--card);
+            width: 100%;
+            max-width: 500px;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+            border-top: 1px solid var(--border);
+        }
+
+        .modal h2 {
+            margin-bottom: 16px;
+            font-size: 1.2rem;
+        }
+
+        .form-group {
+            margin-bottom: 14px;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .form-row .form-group {
+            flex: 1;
+        }
+
+        label {
+            display: block;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 6px;
+        }
+
+        input[type="text"], input[type="date"], input[type="number"], select, textarea {
+            width: 100%;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 12px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 75px;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .switch-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--bg);
+            padding: 14px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            margin-bottom: 12px;
+            gap: 12px;
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 50px;
+            height: 28px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #334155;
+            transition: .3s;
+            border-radius: 28px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: var(--primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(22px);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 45px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-state span {
+            font-size: 2.8rem;
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        .notif-banner {
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 12px;
+            padding: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            gap: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div style="display: flex; align-items: center; gap: 10px;">
+        <button id="backBtn" class="icon-btn" style="display: none;" onclick="showHome()">← Späť</button>
+        <h1 id="headerTitle">🚘 My Garage</h1>
+    </div>
+    <button class="icon-btn" onclick="openBackupModal()">⚙️ Nastavenia</button>
+</header>
+
+<main id="appContent"></main>
+
+<button id="fabBtn" class="fab" onclick="handleFabClick()">+ Pridať vozidlo</button>
+
+<!-- Modal: Pridať vozidlo -->
+<div id="vehicleModal" class="modal-overlay">
+    <div class="modal">
+        <h2>Nové vozidlo</h2>
+        <div class="form-group">
+            <label>Názov / Typ vozidla *</label>
+            <input type="text" id="vName" placeholder="napr. Škoda Octavia, Motorka, Štvorkolka...">
+        </div>
+        <div class="form-group">
+            <label>EČV (ŠPZ) *</label>
+            <input type="text" id="vSpz" placeholder="napr. TN-123AB" style="text-transform: uppercase;">
+        </div>
+        <div class="form-group">
+            <label>Poznámka (VIN, olej, pneu, nosnosť...)</label>
+            <input type="text" id="vNote" placeholder="napr. 2.0 TDI, olej 5W-30">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">Zrušiť</button>
+            <button class="btn btn-primary" onclick="saveVehicle()">Uložiť vozidlo</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Pridať / Upraviť termín (STK, poistka...) -->
+<div id="taskModal" class="modal-overlay">
+    <div class="modal">
+        <h2 id="taskModalTitle">Pridať termín / úkon</h2>
+        <div class="form-group">
+            <label>Typ úkonu *</label>
+            <select id="tType" onchange="toggleCustomName()">
+                <option value="STK (Technická kontrola)">STK (Technická kontrola)</option>
+                <option value="EK (Emisná kontrola)">EK (Emisná kontrola)</option>
+                <option value="PZP (Povinné zmluvné poistenie)">PZP (Povinné zmluvné poistenie)</option>
+                <option value="Havarijné poistenie (Kasko)">Havarijné poistenie (Kasko)</option>
+                <option value="Diaľničná známka">Diaľničná známka</option>
+                <option value="Výmena oleja a filtrov">Výmena oleja a filtrov</option>
+                <option value="CUSTOM">Iný vlastný úkon...</option>
+            </select>
+        </div>
+        <div class="form-group" id="customNameGroup" style="display: none;">
+            <label>Názov vlastného úkonu *</label>
+            <input type="text" id="tCustomName" placeholder="napr. Servis vidlice / Reťazová sada">
+        </div>
+        <div class="form-group">
+            <label>Kedy bolo spravené / Začiatok platnosti *</label>
+            <input type="date" id="tStartDate" onchange="calculateEndDate()">
+        </div>
+        <div class="form-group">
+            <label>Doba platnosti *</label>
+            <select id="tDuration" onchange="calculateEndDate()">
+                <option value="48">4 roky (48 mesiacov)</option>
+                <option value="24">2 roky (24 mesiacov)</option>
+                <option value="12" selected>1 rok (12 mesiacov)</option>
+                <option value="6">6 mesiacov</option>
+                <option value="1">1 mesiac (30 dní)</option>
+                <option value="custom_date">Zadať presný dátum konca platnosti</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label>Dátum konca platnosti *</label>
+            <input type="date" id="tEndDate">
+        </div>
+        <div class="form-group">
+            <label>Upozorniť koľko dní vopred (rezerva)? *</label>
+            <input type="number" id="tRemindDays" value="30" min="1" max="365">
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">Zrušiť</button>
+            <button class="btn btn-primary" onclick="saveTask()">Uložiť termín</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Pridať / Upraviť servisný záznam -->
+<div id="serviceModal" class="modal-overlay">
+    <div class="modal">
+        <h2 id="serviceModalTitle">Nový servisný záznam</h2>
+        <div class="form-group">
+            <label>Čo sa robilo / Názov servisu *</label>
+            <input type="text" id="sTitle" placeholder="napr. Výmena oleja + filtrov, Brzdy, Repas tlmičov...">
+        </div>
+        <div class="form-group">
+            <label>Dátum servisu *</label>
+            <input type="date" id="sDate">
+        </div>
+        <div class="form-group">
+            <label>Kde bolo vozidlo servisované (Servis / Mechanik)</label>
+            <input type="text" id="sPlace" placeholder="napr. Autoservis Novák, MotoGaraz, Svojpomocne...">
+        </div>
+        <div class="form-row">
+            <div class="form-group">
+                <label>Stav tachometra</label>
+                <input type="text" id="sMileage" placeholder="napr. 145 200 km / 85 mth">
+            </div>
+            <div class="form-group">
+                <label>Cena (€)</label>
+                <input type="number" id="sCost" step="0.01" placeholder="napr. 180">
+            </div>
+        </div>
+        <div class="form-group">
+            <label>Podrobnosti / Poznámka (použitý olej, diely, záruka...)</label>
+            <textarea id="sNote" placeholder="napr. Olej Motul 7100 10W-40, olejový filter Hiflofiltro, skontrolovaná reťaz..."></textarea>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-secondary" onclick="closeModals()">Zrušiť</button>
+            <button class="btn btn-primary" onclick="saveService()">Uložiť záznam</button>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Nastavenia, Notifikácie a Záloha -->
+<div id="backupModal" class="modal-overlay">
+    <div class="modal">
+        <h2>Nastavenia a záloha</h2>
+        
+        <div class="switch-row">
+            <div>
+                <div style="font-weight: 600; font-size: 0.95rem;">Denné upozornenia pri rezerve</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                    Po prekročení hranice upozornenia príde notifikácia každý deň, kým termín neobnovíte.
+                </div>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="dailyNotifToggle" onchange="toggleDailyNotifications()">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <button class="btn btn-secondary" style="width: 100%; margin-bottom: 16px; font-size: 0.9rem;" onclick="testNotificationNow()">
+            🔔 Otestovať notifikáciu hneď teraz
+        </button>
+
+        <hr style="border: 0; border-top: 1px solid var(--border); margin-bottom: 16px;">
+
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 12px;">
+            Záloha a prenos dát medzi zariadeniami (vrátane servisnej histórie):
+        </p>
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <button class="btn btn-secondary" onclick="exportData()">⬇️ Stiahnuť zálohu dát (.json)</button>
+            <label class="btn btn-secondary" style="text-align: center; margin: 0; cursor: pointer;">
+                ⬆️ Obnoviť dáta zo zálohy
+                <input type="file" id="importFile" accept=".json" style="display: none;" onchange="importData(event)">
+            </label>
+        </div>
+        <div class="modal-buttons">
+            <button class="btn btn-primary" onclick="closeModals()">Hotovo</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let vehicles = JSON.parse(localStorage.getItem('my_vehicles_db')) || [];
+    let settings = JSON.parse(localStorage.getItem('my_vehicles_settings')) || {
+        dailyNotifications: true
+    };
+    let currentVehicleId = null;
+    let activeVehicleTab = 'tasks'; // 'tasks' alebo 'services'
+    let editingTaskId = null;
+    let editingServiceId = null;
+
+    function saveToStorage() {
+        localStorage.setItem('my_vehicles_db', JSON.stringify(vehicles));
+    }
+
+    function saveSettings() {
+        localStorage.setItem('my_vehicles_settings', JSON.stringify(settings));
+    }
+
+    function getDaysLeft(endDateStr) {
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        const end = new Date(endDateStr);
+        end.setHours(0, 0, 0, 0);
+        const diffTime = end - today;
+        return Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+    }
+
+    function formatDateSK(dateStr) {
+        if (!dateStr) return '';
+        const parts = dateStr.split('-');
+        return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getVehicleUrgency(v) {
+        const tasks = v.tasks || [];
+        if (tasks.length === 0) {
+            return {
+                priorityScore: 999999,
+                minDays: Infinity,
+                worstStatus: 'ok',
+                statusText: 'Žiadne evidované termíny'
+            };
+        }
+
+        let worstStatus = 'ok';
+        let statusText = 'Všetko v poriadku';
+        let minDays = Infinity;
+        let hasActiveWarning = false;
+
+        tasks.forEach(t => {
+            const days = getDaysLeft(t.endDate);
+            const isWarning = days <= t.remindDays;
+            if (isWarning) hasActiveWarning = true;
+
+            if (days < minDays) {
+                minDays = days;
+                if (days < 0) {
+                    worstStatus = 'danger';
+                    statusText = `${t.name}: PO TERMÍNE (${Math.abs(days)} d.)`;
+                } else if (days <= t.remindDays) {
+                    worstStatus = 'warn';
+                    statusText = days === 0 ? `${t.name}: končí DNES!` : `${t.name}: ostáva ${days} dní`;
+                } else {
+                    statusText = `Najbližšie: ${t.name} (${days} d.)`;
+                }
+            }
+        });
+
+        const priorityScore = (hasActiveWarning ? -100000 : 0) + minDays;
+
+        return {
+            priorityScore,
+            minDays,
+            worstStatus,
+            statusText
+        };
+    }
+
+    function getActiveAlerts() {
+        let alerts = [];
+        const sortedVehicles = [...vehicles].sort((a, b) => getVehicleUrgency(a).priorityScore - getVehicleUrgency(b).priorityScore);
+
+        sortedVehicles.forEach(v => {
+            (v.tasks || []).forEach(t => {
+                const days = getDaysLeft(t.endDate);
+                if (days <= t.remindDays) {
+                    let statusText = '';
+                    if (days < 0) {
+                        statusText = `PO TERMÍNE (${Math.abs(days)} d.)`;
+                    } else if (days === 0) {
+                        statusText = `končí DNES (${formatDateSK(t.endDate)})`;
+                    } else {
+                        statusText = `ostáva ${days} dní (do ${formatDateSK(t.endDate)})`;
+                    }
+                    alerts.push(`• ${v.name} (${v.spz}): ${t.name} – ${statusText}`);
+                }
+            });
+        });
+        return alerts;
+    }
+
+    function checkNotifications(force = false) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        if (!settings.dailyNotifications && !force) return;
+
+        const todayStr = new Date().toISOString().split('T')[0];
+        const lastNotified = localStorage.getItem('last_notified_date');
+        
+        if (lastNotified === todayStr && !force) return;
+
+        const alerts = getActiveAlerts();
+
+        if (alerts.length > 0) {
+            new Notification("⚠️ My Garage – Upozornenie", {
+                body: alerts.join("\n"),
+                icon: "./icon.svg",
+                tag: "daily-vehicle-alert"
+            });
+            localStorage.setItem('last_notified_date', todayStr);
+        } else if (force) {
+            new Notification("✅ My Garage – Všetko v poriadku", {
+                body: "Žiadny z evidovaných úkonov momentálne neprekročil hranicu upozornenia.",
+                icon: "./icon.svg"
+            });
+        }
+    }
+
+    function toggleDailyNotifications() {
+        const isChecked = document.getElementById('dailyNotifToggle').checked;
+        
+        if (isChecked) {
+            if (!("Notification" in window)) {
+                alert("Tento prehliadač nepodporuje systémové notifikácie.");
+                document.getElementById('dailyNotifToggle').checked = false;
+                return;
+            }
+            if (Notification.permission !== "granted") {
+                Notification.requestPermission().then(permission => {
+                    if (permission === "granted") {
+                        settings.dailyNotifications = true;
+                        saveSettings();
+                        localStorage.removeItem('last_notified_date');
+                        checkNotifications();
+                        render();
+                    } else {
+                        alert("Notifikácie boli zablokované. Povoľte ich v nastaveniach prehliadača.");
+                        document.getElementById('dailyNotifToggle').checked = false;
+                        settings.dailyNotifications = false;
+                        saveSettings();
+                    }
+                });
+                return;
+            }
+        }
+
+        settings.dailyNotifications = isChecked;
+        saveSettings();
+        if (isChecked) {
+            localStorage.removeItem('last_notified_date');
+            checkNotifications();
+        }
+        render();
+    }
+
+    function testNotificationNow() {
+        if (!("Notification" in window)) {
+            alert("Tento prehliadač nepodporuje notifikácie.");
+            return;
+        }
+        if (Notification.permission === "granted") {
+            checkNotifications(true);
+        } else {
+            Notification.requestPermission().then(permission => {
+                if (permission === "granted") {
+                    settings.dailyNotifications = true;
+                    document.getElementById('dailyNotifToggle').checked = true;
+                    saveSettings();
+                    checkNotifications(true);
+                    render();
+                } else {
+                    alert("Prehliadač zablokoval notifikácie. Skontrolujte oprávnenia stránky.");
+                }
+            });
+        }
+    }
+
+    setInterval(() => {
+        checkNotifications(false);
+    }, 1000 * 60 * 60);
+
+    function showHome() {
+        currentVehicleId = null;
+        document.getElementById('backBtn').style.display = 'none';
+        document.getElementById('headerTitle').innerText = '🚘 My Garage';
+        document.getElementById('fabBtn').innerText = '+ Pridať vozidlo';
+
+        const container = document.getElementById('appContent');
+        let html = '';
+
+        if ("Notification" in window && Notification.permission === "default") {
+            html += `
+                <div class="notif-banner">
+                    <span>Chcete dostávať denné upozornenia po prekročení rezervy termínov?</span>
+                    <button class="icon-btn" style="background: var(--primary); border: none;" onclick="testNotificationNow()">Povoliť</button>
+                </div>
+            `;
+        }
+
+        if (vehicles.length === 0) {
+            html += `
+                <div class="empty-state">
+                    <span>🏍️</span>
+                    <h3>Garáž je zatiaľ prázdna</h3>
+                    <p style="margin-top: 8px; font-size: 0.9rem;">Kliknite na tlačidlo dole a pridajte svoje prvé auto, motorku alebo štvorkolku.</p>
+                </div>
+            `;
+        } else {
+            const sortedVehicles = [...vehicles].sort((a, b) => {
+                return getVehicleUrgency(a).priorityScore - getVehicleUrgency(b).priorityScore;
+            });
+
+            const colorMap = { ok: 'var(--ok)', warn: 'var(--warn)', danger: 'var(--danger)' };
+
+            sortedVehicles.forEach(v => {
+                const tasks = v.tasks || [];
+                const services = v.services || [];
+                const urgency = getVehicleUrgency(v);
+
+                html += `
+                    <div class="vehicle-card" onclick="openVehicle('${v.id}')">
+                        <div class="status-strip" style="background: ${colorMap[urgency.worstStatus]};"></div>
+                        <div class="vehicle-header">
+                            <div>
+                                <div class="vehicle-title">${v.name}</div>
+                                ${v.note ? `<div style="font-size: 0.8rem; color: var(--text-muted);">${v.note}</div>` : ''}
+                            </div>
+                            <span class="spz-badge">${v.spz}</span>
+                        </div>
+                        <div class="vehicle-meta">
+                            <span>Termíny: ${tasks.length} • Servisy: ${services.length}</span>
+                            <span class="badge badge-${urgency.worstStatus}">${urgency.statusText}</span>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        container.innerHTML = html;
+    }
+
+    function switchVehicleTab(tabName) {
+        activeVehicleTab = tabName;
+        openVehicle(currentVehicleId);
+    }
+
+    function openVehicle(id) {
+        currentVehicleId = id;
+        const v = vehicles.find(item => item.id === id);
+        if (!v) return showHome();
+
+        document.getElementById('backBtn').style.display = 'inline-flex';
+        document.getElementById('headerTitle').innerText = v.spz;
+        document.getElementById('fabBtn').innerText = activeVehicleTab === 'tasks' ? '+ Pridať termín' : '+ Pridať servis';
+
+        const container = document.getElementById('appContent');
+        const tasks = (v.tasks || []).sort((a, b) => new Date(a.endDate) - new Date(b.endDate));
+        const services = (v.services || []).sort((a, b) => new Date(b.date) - new Date(a.date));
+
+        let html = `
+            <div style="margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+                <div>
+                    <h2 style="font-size: 1.3rem;">${v.name}</h2>
+                    <p style="color: var(--text-muted); font-size: 0.85rem;">${v.note || 'Bez poznámky'}</p>
+                </div>
+                <button class="icon-btn" style="color: var(--danger); flex-shrink: 0;" onclick="deleteVehicle('${v.id}')">🗑️ Zmazať</button>
+            </div>
+
+            <div class="tabs">
+                <button class="tab-btn ${activeVehicleTab === 'tasks' ? 'active' : ''}" onclick="switchVehicleTab('tasks')">
+                    📅 Termíny (${tasks.length})
+                </button>
+                <button class="tab-btn ${activeVehicleTab === 'services' ? 'active' : ''}" onclick="switchVehicleTab('services')">
+                    🔧 Servis (${services.length})
+                </button>
+            </div>
+        `;
+
+        if (activeVehicleTab === 'tasks') {
+            if (tasks.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <span>📅</span>
+                        <h3>Žiadne termíny pre toto vozidlo</h3>
+                        <p style="margin-top: 8px; font-size: 0.9rem;">Pridajte STK, emisnú kontrolu, PZP alebo diaľničnú známku cez tlačidlo dole.</p>
+                    </div>
+                `;
+            } else {
+                tasks.forEach(t => {
+                    const days = getDaysLeft(t.endDate);
+                    let stateClass = '';
+                    let badgeClass = 'badge-ok';
+                    let badgeLabel = `Ostáva ${days} dní`;
+
+                    if (days < 0) {
+                        stateClass = 'danger';
+                        badgeClass = 'badge-danger';
+                        badgeLabel = `Po termíne ${Math.abs(days)} dní!`;
+                    } else if (days <= t.remindDays) {
+                        stateClass = 'warn';
+                        badgeClass = 'badge-warn';
+                        badgeLabel = days === 0 ? 'Končí DNES!' : `Riešiť! Ostáva ${days} dní`;
+                    }
+
+                    const dailyStatus = settings.dailyNotifications ? ' (denná notifikácia aktívna)' : '';
+
+                    html += `
+                        <div class="task-card ${stateClass}">
+                            <div class="task-top">
+                                <span class="task-name">${t.name}</span>
+                                <span class="badge ${badgeClass}">${badgeLabel}</span>
+                            </div>
+                            <div class="task-dates">
+                                Vykonané: <strong>${formatDateSK(t.startDate)}</strong><br>
+                                Platné do: <strong>${formatDateSK(t.endDate)}</strong><br>
+                                Upozornenie: <strong>${t.remindDays} dní vopred</strong>${days <= t.remindDays ? dailyStatus : ''}
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-small renew" onclick="quickRenewTask('${t.id}')">🔄 Obnoviť</button>
+                                <button class="btn-small" onclick="downloadCalendarEvent('${v.id}', '${t.id}')">🔔 Kalendár</button>
+                                <button class="btn-small" onclick="editTask('${t.id}')">✏️ Upraviť</button>
+                                <button class="btn-small delete" onclick="deleteTask('${t.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        } else {
+            // Záložka SERVISNÁ HISTÓRIA
+            if (services.length === 0) {
+                html += `
+                    <div class="empty-state">
+                        <span>🛠️</span>
+                        <h3>Žiadna servisná história</h3>
+                        <p style="margin-top: 8px; font-size: 0.9rem;">Zapisujte si tu výmeny oleja, opravy, kde ste s vozidlom boli a pri koľkých kilometroch.</p>
+                    </div>
+                `;
+            } else {
+                const totalCost = services.reduce((sum, s) => sum + (parseFloat(s.cost) || 0), 0);
+                if (totalCost > 0) {
+                    html += `
+                        <div class="service-summary-bar">
+                            <span style="color: var(--text-muted);">Celkové náklady na servis:</span>
+                            <strong style="color: #60a5fa; font-size: 0.95rem;">${totalCost.toFixed(2)} €</strong>
+                        </div>
+                    `;
+                }
+
+                services.forEach(s => {
+                    html += `
+                        <div class="task-card service">
+                            <div class="task-top">
+                                <span class="task-name">${s.title}</span>
+                                <span class="badge badge-info">${formatDateSK(s.date)}</span>
+                            </div>
+                            <div class="task-dates">
+                                ${s.place ? `📍 Miesto: <strong>${s.place}</strong><br>` : ''}
+                                ${s.mileage ? `⏱️ Stav: <strong>${s.mileage}</strong><br>` : ''}
+                                ${s.cost ? `💶 Cena: <strong>${parseFloat(s.cost).toFixed(2)} €</strong><br>` : ''}
+                                ${s.note ? `<div class="service-note">${s.note.replace(/\n/g, '<br>')}</div>` : ''}
+                            </div>
+                            <div class="task-actions">
+                                <button class="btn-small" onclick="editService('${s.id}')">✏️ Upraviť záznam</button>
+                                <button class="btn-small delete" onclick="deleteService('${s.id}')">🗑️</button>
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+        }
+
+        container.innerHTML = html;
+    }
+
+    function render() {
+        if (currentVehicleId) {
+            openVehicle(currentVehicleId);
+        } else {
+            showHome();
+        }
+    }
+
+    function handleFabClick() {
+        if (!currentVehicleId) {
+            document.getElementById('vName').value = '';
+            document.getElementById('vSpz').value = '';
+            document.getElementById('vNote').value = '';
+            document.getElementById('vehicleModal').classList.add('active');
+        } else if (activeVehicleTab === 'tasks') {
+            openTaskModal();
+        } else {
+            openServiceModal();
+        }
+    }
+
+    // --- TERMÍNY (STK, PZP...) ---
+    function openTaskModal() {
+        editingTaskId = null;
+        document.getElementById('taskModalTitle').innerText = 'Pridať termín / úkon';
+        document.getElementById('tType').value = 'STK (Technická kontrola)';
+        toggleCustomName();
+        
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('tStartDate').value = today;
+        document.getElementById('tDuration').value = '24';
+        document.getElementById('tRemindDays').value = '30';
+        calculateEndDate();
+        
+        document.getElementById('taskModal').classList.add('active');
+    }
+
+    function editTask(taskId) {
+        const v = vehicles.find(item => item.id === currentVehicleId);
+        const t = v.tasks.find(item => item.id === taskId);
+        if (!t) return;
+
+        editingTaskId = taskId;
+        document.getElementById('taskModalTitle').innerText = 'Upraviť termín';
+        
+        const select = document.getElementById('tType');
+        const options = Array.from(select.options).map(o => o.value);
+        if (options.includes(t.name)) {
+            select.value = t.name;
+            document.getElementById('customNameGroup').style.display = 'none';
+        } else {
+            select.value = 'CUSTOM';
+            document.getElementById('customNameGroup').style.display = 'block';
+            document.getElementById('tCustomName').value = t.name;
+        }
+
+        document.getElementById('tStartDate').value = t.startDate;
+        document.getElementById('tDuration').value = 'custom_date';
+        document.getElementById('tEndDate').value = t.endDate;
+        document.getElementById('tRemindDays').value = t.remindDays;
+
+        document.getElementById('taskModal').classList.add('active');
+    }
+
+    function quickRenewTask(taskId) {
+        const v = vehicles.find(item => item.id === currentVehicleId);
+        const t = v.tasks.find(item => item.id === taskId);
+        if (!t) return;
+
+        const start = new Date(t.startDate);
+        const end = new Date(t.endDate);
+        const diffMonths = (end.getFullYear() - start.getFullYear()) * 12 + (end.getMonth() - start.getMonth());
+        
+        const today = new Date();
+        const todayStr = today.toISOString().split('T')[0];
+        
+        const newEnd = new Date(today);
+        if (diffMonths > 0) {
+            newEnd.setMonth(newEnd.getMonth() + diffMonths);
+        } else {
+            const diffDays = Math.round((end - start) / (1000 * 60 * 60 * 24));
+            newEnd.setDate(newEnd.getDate() + (diffDays > 0 ? diffDays : 365));
+        }
+        const newEndStr = newEnd.toISOString().split('T')[0];
+
+        if (confirm(`Obnoviť "${t.name}" od dnes (${formatDateSK(todayStr)}) do ${formatDateSK(newEndStr)}?`)) {
+            t.startDate = todayStr;
+            t.endDate = newEndStr;
+            saveToStorage();
+            openVehicle(currentVehicleId);
+        }
+    }
+
+    function saveTask() {
+        const type = document.getElementById('tType').value;
+        const name = type === 'CUSTOM' ? document.getElementById('tCustomName').value.trim() : type;
+        const startDate = document.getElementById('tStartDate').value;
+        const endDate = document.getElementById('tEndDate').value;
+        const remindDays = parseInt(document.getElementById('tRemindDays').value) || 14;
+
+        if (!name || !startDate || !endDate) {
+            alert('Vyplňte prosím všetky povinné údaje.');
+            return;
+        }
+
+        const v = vehicles.find(item => item.id === currentVehicleId);
+        if (!v) return;
+        if (!v.tasks) v.tasks = [];
+
+        if (editingTaskId) {
+            const idx = v.tasks.findIndex(t => t.id === editingTaskId);
+            if (idx > -1) {
+                v.tasks[idx] = { id: editingTaskId, name, startDate, endDate, remindDays };
+            }
+        } else {
+            v.tasks.push({
+                id: Date.now().toString(),
+                name,
+                startDate,
+                endDate,
+                remindDays
+            });
+        }
+
+        saveToStorage();
+        closeModals();
+        openVehicle(currentVehicleId);
+        localStorage.removeItem('last_notified_date');
+        checkNotifications();
+    }
+
+    function deleteTask(taskId) {
+        if (confirm('Vymazať tento termín?')) {
+            const v = vehicles.find(item => item.id === currentVehicleId);
+            v.tasks = v.tasks.filter(t => t.id !== taskId);
+            saveToStorage();
+            openVehicle(currentVehicleId);
+        }
+    }
+
+    // --- SERVISNÁ HISTÓRIA ---
+    function openServiceModal() {
+        editingServiceId = null;
+        document.getElementById('serviceModalTitle').innerText = 'Nový servisný záznam';
+        document.getElementById('sTitle').value = '';
+        document.getElementById('sDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('sPlace').value = '';
+        document.getElementById('sMileage').value = '';
+        document.getElementById('sCost').value = '';
+        document.getElementById('sNote').value = '';
+        document.getElementById('serviceModal').classList.add('active');
+    }
+
+    function editService(serviceId) {
+        const v = vehicles.find(item => item.id === currentVehicleId);
+        const s = (v.services || []).find(item => item.id === serviceId);
+        if (!s) return;
+
+        editingServiceId = serviceId;
+        document.getElementById('serviceModalTitle').innerText = 'Upraviť servisný záznam';
+        document.getElementById('sTitle').value = s.title || '';
+        document.getElementById('sDate').value = s.date || '';
+        document.getElementById('sPlace').value = s.place || '';
+        document.getElementById('sMileage').value = s.mileage || '';
+        document.getElementById('sCost').value = s.cost || '';
+        document.getElementById('sNote').value = s.note || '';
+        document.getElementById('serviceModal').classList.add('active');
+    }
+
+    function saveService() {
+        const title = document.getElementById('sTitle').value.trim();
+        const date = document.getElementById('sDate').value;
+        const place = document.getElementById('sPlace').value.trim();
+        const mileage = document.getElementById('sMileage').value.trim();
+        const cost = document.getElementById('sCost').value.trim();
+        const note = document.getElementById('sNote').value.trim();
+
+        if (!title || !date) {
+            alert('Zadajte prosím názov úkonu a dátum servisu.');
+            return;
+        }
+
+        const v = vehicles.find(item => item.id === currentVehicleId);
+        if (!v) return;
+        if (!v.services) v.services = [];
+
+        if (editingServiceId) {
+            const idx = v.services.findIndex(s => s.id === editingServiceId);
+            if (idx > -1) {
+                v.services[idx] = { id: editingServiceId, title, date, place, mileage, cost, note };
+            }
+        } else {
+            v.services.push({
+                id: Date.now().toString(),
+                title,
+                date,
+                place,
+                mileage,
+                cost,
+                note
+            });
+        }
+
+        saveToStorage();
+        closeModals();
+        openVehicle(currentVehicleId);
+    }
+
+    function deleteService(serviceId) {
+        if (confirm('Vymazať tento servisný záznam?')) {
+            const v = vehicles.find(item => item.id === currentVehicleId);
+            v.services = (v.services || []).filter(s => s.id !== serviceId);
+            saveToStorage();
+            openVehicle(currentVehicleId);
+        }
+    }
+
+    // --- OSTATNÉ FUNKCIE ---
+    function openBackupModal() {
+        const hasPerm = ("Notification" in window) && Notification.permission === "granted";
+        document.getElementById('dailyNotifToggle').checked = settings.dailyNotifications && hasPerm;
+        document.getElementById('backupModal').classList.add('active');
+    }
+
+    function closeModals() {
+        document.querySelectorAll('.modal-overlay').forEach(m => m.classList.remove('active'));
+    }
+
+    function toggleCustomName() {
+        const val = document.getElementById('tType').value;
+        document.getElementById('customNameGroup').style.display = val === 'CUSTOM' ? 'block' : 'none';
+    }
+
+    function calculateEndDate() {
+        const startVal = document.getElementById('tStartDate').value;
+        const duration = document.getElementById('tDuration').value;
+        if (!startVal || duration === 'custom_date') return;
+
+        const date = new Date(startVal);
+        date.setMonth(date.getMonth() + parseInt(duration));
+        document.getElementById('tEndDate').value = date.toISOString().split('T')[0];
+    }
+
+    function saveVehicle() {
+        const name = document.getElementById('vName').value.trim();
+        const spz = document.getElementById('vSpz').value.trim().toUpperCase();
+        const note = document.getElementById('vNote').value.trim();
+
+        if (!name || !spz) {
+            alert('Zadajte prosím názov vozidla aj EČV (ŠPZ).');
+            return;
+        }
+
+        vehicles.push({
+            id: Date.now().toString(),
+            name,
+            spz,
+            note,
+            tasks: [],
+            services: []
+        });
+
+        saveToStorage();
+        closeModals();
+        showHome();
+    }
+
+    function deleteVehicle(id) {
+        if (confirm('Naozaj chcete vymazať toto vozidlo, jeho termíny aj celú servisnú históriu?')) {
+            vehicles = vehicles.filter(v => v.id !== id);
+            saveToStorage();
+            showHome();
+        }
+    }
+
+    function downloadCalendarEvent(vehicleId, taskId) {
+        const v = vehicles.find(item => item.id === vehicleId);
+        const t = v.tasks.find(item => item.id === taskId);
+        if (!v || !t) return;
+
+        const reminderDate = new Date(t.endDate);
+        reminderDate.setDate(reminderDate.getDate() - t.remindDays);
+        
+        const y = reminderDate.getFullYear();
+        const m = String(reminderDate.getMonth() + 1).padStart(2, '0');
+        const d = String(reminderDate.getDate()).padStart(2, '0');
+        const dateFormatted = `${y}${m}${d}`;
+
+        const endObj = new Date(t.endDate);
+        const ey = endObj.getFullYear();
+        const em = String(endObj.getMonth() + 1).padStart(2, '0');
+        const ed = String(endObj.getDate()).padStart(2, '0');
+        const untilFormatted = `${ey}${em}${ed}T235959Z`;
+
+        const icsContent = [
+            "BEGIN:VCALENDAR",
+            "VERSION:2.0",
+            "BEGIN:VEVENT",
+            `DTSTART;VALUE=DATE:${dateFormatted}`,
+            `RRULE:FREQ=DAILY;UNTIL=${untilFormatted}`,
+            `SUMMARY:⚠️ ${t.name} - ${v.name} (${v.spz})`,
+            `DESCRIPTION:Platnosť končí dňa ${formatDateSK(t.endDate)}. Nastavená rezerva: ${t.remindDays} dní vopred.`,
+            "BEGIN:VALARM",
+            "TRIGGER:-PT9H",
+            "ACTION:DISPLAY",
+            "DESCRIPTION:Pripomienka vozidla",
+            "END:VALARM",
+            "END:VEVENT",
+            "END:VCALENDAR"
+        ].join("\r\n");
+
+        const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${v.spz}_${t.name.replace(/[^a-zA-Z0-9]/g, '_')}.ics`;
+        link.click();
+    }
+
+    function exportData() {
+        const dataStr = JSON.stringify({ vehicles, settings }, null, 2);
+        const blob = new Blob([dataStr], { type: 'application/json' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `my_garage_zaloha_${new Date().toISOString().split('T')[0]}.json`;
+        link.click();
+    }
+
+    function importData(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                const imported = JSON.parse(e.target.result);
+                if (Array.isArray(imported)) {
+                    vehicles = imported;
+                } else if (imported && Array.isArray(imported.vehicles)) {
+                    vehicles = imported.vehicles;
+                    if (imported.settings) {
+                        settings = imported.settings;
+                        saveSettings();
+                    }
+                } else {
+                    alert('Neplatný formát súboru.');
+                    return;
+                }
+                saveToStorage();
+                closeModals();
+                showHome();
+                alert('Dáta boli úspešne obnovené!');
+            } catch (err) {
+                alert('Chyba pri čítaní súboru.');
+            }
+        };
+        reader.readAsText(file);
+    }
+
+    showHome();
+    checkNotifications();
+</script>
+</body>
+</html>
