@@ -1,18 +1,17 @@
 {
   "name": "My Garage",
   "short_name": "My Garage",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "/my-garage/",
+  "scope": "/my-garage/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0f172a",
   "theme_color": "#0f172a",
   "icons": [
     {
-      "src": "./icon.png",
+      "src": "/my-garage/icon.png",
       "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
   ]
 }
